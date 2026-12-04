@@ -1,14 +1,161 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Budgeting Widget</title>
+    <title>My Budget | Budgeting Widget</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
-    <script src="script.js" type="module" defer></script>
 </head>
+
 <body>
-    <h1>Budgetting widget</h1>
-    <p>Information shows up</p>
+
+    <header>
+        <h1>My Budget</h1>
+        <p>Manage your money and reach your financial goals.</p>
+    </header>
+
+    <main class="container">
+
+        <section id="notification-section">
+            <h2>Notifications</h2>
+            <div id="notification-container">
+                <p>No new notifications.</p>
+            </div>
+        </section>
+
+        <section id="income-section">
+            <h2>My Income</h2>
+
+            <form id="income-form">
+                <label for="income">Monthly Income</label>
+                <input type="number" id="income" name="income" placeholder="Enter your income" min="0" step="0.01" required>
+
+                <button type="submit">Save Income</button>
+            </form>
+        </section>
+
+        <section id="overview-section">
+            <h2>Budget Overview</h2>
+
+            <div class="overview-container">
+
+                <div class="overview-card">
+                    <h3>Total Income</h3>
+                    <p id="total-income">$0.00</p>
+                </div>
+
+                <div class="overview-card">
+                    <h3>Total Spent</h3>
+                    <p id="total-spent">$0.00</p>
+                </div>
+
+                <div class="overview-card">
+                    <h3>Money Remaining</h3>
+                    <p id="remaining">$0.00</p>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="categories-section">
+            <h2>Expense Categories</h2>
+
+            <form id="category-form">
+                <label for="category-name">Category Name</label>
+                <input type="text" id="category-name" name="category-name" placeholder="e.g. Groceries" required>
+
+                <label for="category-budget">Budget Amount</label>
+                <input type="number" id="category-budget" name="category-budget" placeholder="Enter amount" min="0" step="0.01" required>
+
+                <button type="submit">Add Category</button>
+            </form>
+
+            <div id="category-container">
+            </div>
+        </section>
+
+        <section id="emergency-section">
+            <h2>Emergency Purchases</h2>
+            <p>Record unexpected expenses and adjust your budget.</p>
+
+            <form id="emergency-form">
+                <label for="emergency-name">Purchase Name</label>
+                <input type="text" id="emergency-name" name="emergency-name" placeholder="e.g. Car Repair" required>
+
+                <label for="emergency-amount">Purchase Amount</label>
+                <input type="number" id="emergency-amount" name="emergency-amount" placeholder="Enter amount" min="0.01" step="0.01" required>
+
+                <button type="submit">Add Purchase</button>
+            </form>
+
+            <div id="emergency-container">
+            </div>
+        </section>
+
+        <section id="goals-section">
+            <h2>Savings Goals</h2>
+
+            <form id="goal-form">
+                <label for="goal-name">Goal Name</label>
+                <input type="text" id="goal-name" name="goal-name" placeholder="e.g. New Laptop" required>
+
+                <label for="goal-amount">Target Amount</label>
+                <input type="number" id="goal-amount" name="goal-amount" placeholder="Enter target amount" min="0.01" step="0.01" required>
+
+                <button type="submit">Add Goal</button>
+            </form>
+
+            <div id="goal-container">
+            </div>
+        </section>
+
+        <section id="debt-section">
+            <h2>Debt Tracker</h2>
+
+            <form id="debt-form">
+                <label for="debt-name">Debt Name</label>
+                <input type="text" id="debt-name" name="debt-name" placeholder="e.g. Credit Card" required>
+
+                <label for="debt-amount">Amount Owed</label>
+                <input type="number" id="debt-amount" name="debt-amount" placeholder="Enter amount" min="0.01" step="0.01" required>
+
+                <label for="debt-date">Payment Due Date</label>
+                <input type="date" id="debt-date" name="debt-date">
+
+                <button type="submit">Add Debt</button>
+            </form>
+
+            <div id="debt-container">
+            </div>
+        </section>
+
+        <section id="history-section">
+            <h2>Spending History</h2>
+
+            <div id="history-container">
+            </div>
+        </section>
+
+        <section id="chart-section">
+            <h2>Spending Breakdown</h2>
+            <p>See how your money is distributed between categories.</p>
+
+            <canvas id="budget-chart"></canvas>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Budgeting Widget | Manage your money wisely.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js" defer></script>
+
 </body>
 </html>
