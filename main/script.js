@@ -1,12 +1,18 @@
 
+const expenseForm = document.getElementById("expense-form");
+const expenseCategory = document.getElementById("expense-category");
+
 const categoryForm = document.getElementById("category-form");
 const categoryContainer = document.getElementById("category-container");
 
 const incomeForm = document.getElementById("income-form");
 const incomeInput = document.getElementById("income");
 
+const historyContainer = document.getElementById("history-container");
+
 let categories = [];
 let income = 0;
+let expenses = [];
 
 //choose an icon for each category
 function getCategoryIcon(categoryName) {
@@ -53,7 +59,7 @@ function displayCategories() {
 
                 <p>Budget: $${category.budget.toFixed(2)}</p>
 
-                <button onclick="deleteCategory(${index})">Delete</button>
+                <button type="button" onclick="deleteCategory(${index})">Delete</button>
 
                 <div class="progress">
                     <div class="progress-bar"></div>
@@ -82,6 +88,7 @@ categoryForm.addEventListener("submit", function(event) {
     });
 
     displayCategories();
+    updateExpenseCategories();
     updateOverview();
 
     categoryForm.reset();
@@ -92,7 +99,70 @@ function deleteCategory(index) {
     categories.splice(index, 1);
 
     displayCategories();
+    updateExpenseCategories();
     updateOverview();
+}
+
+//update expense category options
+function updateExpenseCategories() {
+    expenseCategory.innerHTML = '<option value="">Choose a category</option>';
+
+    categories.forEach(function(category, index) {
+        expenseCategory.innerHTML += `
+            <option value="${index}">${category.name}</option>
+        `;
+    });
+}
+
+//add expense
+expenseForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    let expenseName = document.getElementById("expense-name").value.trim();
+    let expenseAmount = Number(document.getElementById("expense-amount").value);
+    let categoryIndex = Number(expenseCategory.value);
+
+    if (
+        expenseName === "" ||
+        expenseAmount <= 0 ||
+        !Number.isFinite(expenseAmount) ||
+        expenseCategory.value === "" ||
+        !categories[categoryIndex]
+    ) {
+        alert("Please enter all expense details.");
+        return;
+    }
+
+    categories[categoryIndex].spent += expenseAmount;
+
+    expenses.push({
+        name: expenseName,
+        amount: expenseAmount,
+        categoryName: categories[categoryIndex].name,
+        date: new Date().toLocaleDateString()
+    });
+
+    displayCategories();
+    updateOverview();
+    displayExpenses();
+
+    expenseForm.reset();
+});
+
+//display spending history
+function displayExpenses() {
+    historyContainer.innerHTML = "";
+
+    expenses.forEach(function(expense) {
+        historyContainer.innerHTML += `
+            <div class="history-item">
+                <strong>${expense.name}</strong>
+                <p>${expense.date}</p>
+                <p>${expense.categoryName}</p>
+                <strong>$${expense.amount.toFixed(2)}</strong>
+            </div>
+        `;
+    });
 }
 
 //save
@@ -134,4 +204,6 @@ function updateOverview() {
 }
 
 //initial budget overview
+displayCategories();
+updateExpenseCategories();
 updateOverview();
