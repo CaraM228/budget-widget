@@ -1,0 +1,130 @@
+
+const categoryForm = document.getElementById("category-form");
+const categoryContainer = document.getElementById("category-container");
+
+const incomeForm = document.getElementById("income-form");
+const incomeInput = document.getElementById("income");
+
+let categories = [];
+let income = 0;
+
+//choose an icon for each category
+function getCategoryIcon(categoryName) {
+    let category = categoryName.toLowerCase();
+
+    if (category.includes("rent") || category.includes("housing")) {
+        return "bi-house";
+    }
+    else if (category.includes("groceries") || category.includes("food")) {
+        return "bi-cart";
+    }
+    else if (category.includes("transportation") || category.includes("car")) {
+        return "bi-car-front";
+    }
+    else if (category.includes("bill")) {
+        return "bi-receipt";
+    }
+    else if (category.includes("entertainment")) {
+        return "bi-controller";
+    }
+    else if (category.includes("shopping")) {
+        return "bi-bag";
+    }
+    else if (category.includes("health")) {
+        return "bi-heart-pulse";
+    }
+    else {
+        return "bi-wallet2";
+    }
+}
+
+//display categories
+function displayCategories() {
+    categoryContainer.innerHTML = "";
+
+    categories.forEach(function(category, index) {
+        let icon = getCategoryIcon(category.name);
+
+        categoryContainer.innerHTML += `
+            <div class="category-card">
+                <i class="bi ${icon}"></i>
+                <h3>${category.name}</h3>
+                <p>Budget: $${category.budget.toFixed(2)}</p>
+                <button onclick="deleteCategory(${index})">Delete</button>
+            </div>
+        `;
+    });
+}
+
+//add
+categoryForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    let categoryName = document.getElementById("category-name").value.trim();
+    let categoryBudget = Number(document.getElementById("category-budget").value);
+
+    if (categoryName === "" || categoryBudget <= 0 || !Number.isFinite(categoryBudget)) {
+        alert("Please enter a category name and a valid budget amount.");
+        return;
+    }
+
+    categories.push({
+        name: categoryName,
+        budget: categoryBudget,
+        spent: 0
+    });
+
+    displayCategories();
+    updateOverview();
+
+    categoryForm.reset();
+});
+
+//delete
+function deleteCategory(index) {
+    categories.splice(index, 1);
+
+    displayCategories();
+    updateOverview();
+}
+
+//save
+incomeForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    let enteredIncome = Number(incomeInput.value);
+
+    if (!Number.isFinite(enteredIncome) || enteredIncome <= 0) {
+        alert("Please enter a valid income amount.");
+        return;
+    }
+
+    income = enteredIncome;
+
+    updateOverview();
+
+    incomeForm.reset();
+});
+
+//update budget overview
+function updateOverview() {
+    let totalSpent = 0;
+
+    categories.forEach(function(category) {
+        totalSpent += category.spent;
+    });
+
+    let remaining = income - totalSpent;
+
+    document.getElementById("total-income").textContent =
+        "$" + income.toFixed(2);
+
+    document.getElementById("total-spent").textContent =
+        "$" + totalSpent.toFixed(2);
+
+    document.getElementById("remaining").textContent =
+        "$" + remaining.toFixed(2);
+}
+
+//initial budget overview
+updateOverview();
