@@ -243,3 +243,72 @@ footer {
 footer p {
     margin: 0;
 }
+
+@media (max-width: 768px) {
+
+    main {
+        width: 95%;
+    }
+
+    .overview-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .category-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    section {
+        padding: 1.5rem;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    header {
+        padding: 1.5rem 1rem;
+        text-align: center;
+    }
+
+    header h1 {
+        font-size: 1.8rem;
+    }
+
+    main {
+        width: 100%;
+        padding: 1rem;
+    }
+
+    section {
+        padding: 1rem;
+    }
+
+    .overview-container {
+        grid-template-columns: 1fr;
+    }
+
+    .category-container {
+        grid-template-columns: 1fr;
+    }
+
+    form input,
+    form select,
+    form button {
+        width: 100%;
+    }
+
+    button {
+        padding: 0.8rem;
+    }
+
+    .history-item {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    #budget-chart {
+        max-width: 100%;
+    }
+
+}
