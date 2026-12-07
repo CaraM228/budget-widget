@@ -48,9 +48,16 @@ function displayCategories() {
         categoryContainer.innerHTML += `
             <div class="category-card">
                 <i class="bi ${icon}"></i>
+
                 <h3>${category.name}</h3>
+
                 <p>Budget: $${category.budget.toFixed(2)}</p>
+
                 <button onclick="deleteCategory(${index})">Delete</button>
+
+                <div class="progress">
+                    <div class="progress-bar"></div>
+                </div>
             </div>
         `;
     });
