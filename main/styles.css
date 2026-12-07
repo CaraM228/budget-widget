@@ -260,6 +260,12 @@ footer p {
     transition: width 0.3s ease;
 }
 
+.budget-warning {
+    color: #c0392b;
+    font-weight: bold;
+    margin-top: 0.5rem;
+}
+
 
 @media (max-width: 768px) {
 

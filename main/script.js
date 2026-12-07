@@ -51,6 +51,18 @@ function displayCategories() {
     categories.forEach(function(category, index) {
         let icon = getCategoryIcon(category.name);
 
+        let percentage = (category.spent / category.budget) * 100;
+
+        if (percentage > 100) {
+            percentage = 100;
+        }
+
+        let warning = "";
+
+        if (category.spent >= category.budget * 0.8) {
+            warning = "Your " + category.name + " budget is almost used up!";
+        }
+
         categoryContainer.innerHTML += `
             <div class="category-card">
                 <i class="bi ${icon}"></i>
@@ -58,16 +70,43 @@ function displayCategories() {
                 <h3>${category.name}</h3>
 
                 <p>Budget: $${category.budget.toFixed(2)}</p>
+                <p>Spent: $${category.spent.toFixed(2)}</p>
+
+                <button type="button" onclick="editCategory(${index})">Edit Budget</button>
 
                 <button type="button" onclick="deleteCategory(${index})">Delete</button>
 
                 <div class="progress">
-                    <div class="progress-bar"></div>
+                    <div class="progress-bar" style="width: ${percentage}%"></div>
                 </div>
+
+                <p class="budget-warning">${warning}</p>
             </div>
         `;
     });
 }
+
+//edit category budget
+function editCategory(index) {
+    let newBudget = prompt("Enter your new budget amount:");
+
+    if (newBudget === null || newBudget.trim() === "") {
+        return;
+    }
+
+    newBudget = Number(newBudget);
+
+    if (!Number.isFinite(newBudget) || newBudget <= 0) {
+        alert("Please enter a valid budget amount.");
+        return;
+    }
+
+    categories[index].budget = newBudget;
+
+    displayCategories();
+    updateOverview();
+}
+
 
 //add
 categoryForm.addEventListener("submit", function(event) {
