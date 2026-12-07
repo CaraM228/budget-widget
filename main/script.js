@@ -11,6 +11,11 @@ const incomeInput = document.getElementById("income");
 const historyContainer = document.getElementById("history-container");
 const emergencyForm = document.getElementById("emergency-form");
 
+const goalForm = document.getElementById("goal-form");
+const goalContainer = document.getElementById("goal-container");
+
+let goals = [];
+
 let categories = [];
 let income = 0;
 let expenses = [];
@@ -275,3 +280,34 @@ function updateOverview() {
 displayCategories();
 updateExpenseCategories();
 updateOverview();
+
+//add savings goal
+goalForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    let goalName = document.getElementById("goal-name").value.trim();
+    let goalTarget = Number(document.getElementById("goal-target").value);
+    let goalSaved = Number(document.getElementById("goal-saved").value);
+
+     if (
+        goalName === "" ||
+        !Number.isFinite(goalTarget) ||
+        !Number.isFinite(goalSaved) ||
+        goalTarget <= 0 ||
+        goalSaved < 0 ||
+        goalSaved > goalTarget
+    ) {
+        alert("Please enter valid savings goal details.");
+        return;
+    }
+    goals.push({
+        name: goalName,
+        target: goalTarget,
+        saved: goalSaved
+    });
+    displayGoals();
+    goalForm.reset();
+});
+
+
+
