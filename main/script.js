@@ -9,6 +9,7 @@ const incomeForm = document.getElementById("income-form");
 const incomeInput = document.getElementById("income");
 
 const historyContainer = document.getElementById("history-container");
+const emergencyForm = document.getElementById("emergency-form");
 
 let categories = [];
 let income = 0;
@@ -186,6 +187,34 @@ expenseForm.addEventListener("submit", function(event) {
     displayExpenses();
 
     expenseForm.reset();
+});
+
+//add emergency purchase
+emergencyForm.addEventListener("submit", function(event){
+    event.preventDefault();
+
+    let emergencyName = document.getElementById("emergency-name").value.trim();
+    let emergencyAmount = Number(document.getElementById("emergency-amount").value);
+
+    //if statement
+    if(
+        emergencyName === "" ||
+        !Number.isFinite(emergencyAmount) ||
+        emergencyAmount <= 0
+    ){
+        alert("Please enter valid emergency purchase details.");
+        return;
+    }
+    expenses.push({
+        name: emergencyName,
+        amount: emergencyAmount,
+        categoryName: "Emergency Purchase",
+        date: new Date().toLocaleDateString()
+    });
+    updateOverview();
+    displayExpenses();
+
+    emergencyForm.reset();
 });
 
 //display spending history
