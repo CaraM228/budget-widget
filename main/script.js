@@ -264,8 +264,8 @@ incomeForm.addEventListener("submit", function(event) {
 function updateOverview() {
     let totalSpent = 0;
 
-    categories.forEach(function(category) {
-        totalSpent += category.spent;
+    expenses.forEach(function(expense) {
+        totalSpent += expense.amount;
     });
 
     let remaining = income - totalSpent;
