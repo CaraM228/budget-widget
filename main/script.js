@@ -1,10 +1,36 @@
+
 const API_URL = "http://localhost:3000";
+
+const expenseForm = document.getElementById("expense-form");
+const expenseCategory = document.getElementById("expense-category");
+
+const categoryForm = document.getElementById("category-form");
+const categoryContainer = document.getElementById("category-container");
+
+const incomeForm = document.getElementById("income-form");
+const incomeInput = document.getElementById("income");
+
+const historyContainer = document.getElementById("history-container");
+const emergencyForm = document.getElementById("emergency-form");
+
+const goalForm = document.getElementById("goal-form");
+const goalContainer = document.getElementById("goal-container");
+
+const debtForm = document.getElementById("debt-form");
+const debtContainer = document.getElementById("debt-container");
+
+let debts = [];
+let goals = [];
+let emergencies = [];
+let categories = [];
+let income = 0;
+let expenses = [];
 
 async function loadBudgetData() {
     try {
         let incomeResponse = await fetch(API_URL + "/api/income");
         let incomeData = await incomeResponse.json();
-        income = incomeData.income;
+        income = Number(incomeData.income) || 0;
 
         let categoryResponse = await fetch(API_URL + "/api/categories");
         categories = await categoryResponse.json();
@@ -39,6 +65,7 @@ async function loadBudgetData() {
     displayExpenses();
     displayGoals();
     displayDebts();
+    updateOverview();
 }
 
 async function sendToAPI(url, method, data) {
@@ -66,33 +93,6 @@ async function sendToAPI(url, method, data) {
         return null;
     }
 }
-
-
-const expenseForm = document.getElementById("expense-form");
-const expenseCategory = document.getElementById("expense-category");
-
-const categoryForm = document.getElementById("category-form");
-const categoryContainer = document.getElementById("category-container");
-
-const incomeForm = document.getElementById("income-form");
-const incomeInput = document.getElementById("income");
-
-const historyContainer = document.getElementById("history-container");
-const emergencyForm = document.getElementById("emergency-form");
-
-const goalForm = document.getElementById("goal-form");
-const goalContainer = document.getElementById("goal-container");
-
-const debtForm = document.getElementById("debt-form");
-const debtContainer = document.getElementById("debt-container");
-
-let debts = [];
-let goals = [];
-let emergencies = [];
-
-let categories = [];
-let income = 0;
-let expenses = [];
 
 function getCategoryIcon(categoryName) {
     let category = categoryName.toLowerCase();
@@ -162,6 +162,8 @@ function displayCategories() {
             </div>
         `;
     });
+
+    updateOverview();
 }
 
 async function editCategory(index) {
@@ -291,6 +293,7 @@ emergencyForm.addEventListener("submit", async function(event) {
         emergencies.push(result.emergency);
 
         displayExpenses();
+        updateOverview();
 
         emergencyForm.reset();
 
@@ -329,7 +332,7 @@ incomeForm.addEventListener("submit", async function(event) {
 
     let enteredIncome = Number(incomeInput.value);
 
-    if (!Number.isFinite(enteredIncome) || enteredIncome <= 0) {
+    if (incomeInput.value.trim() === "" || !Number.isFinite(enteredIncome) || enteredIncome <= 0) {
         alert("Please enter a valid income amount.");
         return;
     }
@@ -338,8 +341,12 @@ incomeForm.addEventListener("submit", async function(event) {
         income: enteredIncome
     });
 
-    if (result) {
-        income = result.income;
+    if (result !== null) {
+        income = Number(result.income) || enteredIncome;
+
+        updateOverview();
+
+        alert("Income saved successfully!");
 
         incomeForm.reset();
     }
@@ -461,6 +468,24 @@ function displayDebts() {
             </div>
         `;
     });
+}
+
+function updateOverview() {
+    let totalSpent = 0;
+
+    expenses.forEach(function(expense) {
+        totalSpent += Number(expense.amount) || 0;
+    });
+
+    emergencies.forEach(function(emergency) {
+        totalSpent += Number(emergency.amount) || 0;
+    });
+
+    let remaining = income - totalSpent;
+
+    document.getElementById("total-income").textContent = "$" + income.toFixed(2);
+    document.getElementById("total-spent").textContent = "$" + totalSpent.toFixed(2);
+    document.getElementById("remaining").textContent = "$" + remaining.toFixed(2);
 }
 
 loadBudgetData();
