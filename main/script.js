@@ -366,6 +366,33 @@ debtForm.addEventListener("submit", function(event) {
     debtForm.reset();
 });
 
+//debt display function
+function displayDebts() {
+    debtContainer.innerHTML = "";
+
+    debts.forEach(function(debt) {
+        let remainingDebt = debt.total - debt.paid;
+
+        let percentage = (debt.paid / debt.total) * 100;
+
+        debtContainer.innerHTML += `
+            <div class="debt-card">
+                <h3>${debt.name}</h3>
+
+                <p>Total: $${debt.total.toFixed(2)}</p>
+                <p>Paid: $${debt.paid.toFixed(2)}</p>
+                <p>Remaining: $${remainingDebt.toFixed(2)}</p>
+
+                <div class="progress">
+                    <div class="progress-bar" style="width: ${percentage}%"></div>
+                </div>
+
+                <p>${percentage.toFixed(0)}% paid</p>
+            </div>
+        `;
+    });
+}
+
 
 
 
