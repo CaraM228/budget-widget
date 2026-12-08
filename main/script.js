@@ -14,6 +14,10 @@ const emergencyForm = document.getElementById("emergency-form");
 const goalForm = document.getElementById("goal-form");
 const goalContainer = document.getElementById("goal-container");
 
+const debtForm = document.getElementById("debt-form");
+const debtContainer = document.getElementById("debt-container");
+
+let debts = [];
 let goals = [];
 
 let categories = [];
@@ -332,6 +336,36 @@ function displayGoals() {
         `;
     });
 }
+//add debt function
+debtForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    let debtName = document.getElementById("debt-name").value.trim();
+    let debtTotal = Number(document.getElementById("debt-total").value);
+    let debtPaid = Number(document.getElementById("debt-paid").value);
+
+    if (
+        debtName === "" ||
+        !Number.isFinite(debtTotal) ||
+        !Number.isFinite(debtPaid) ||
+        debtTotal <= 0 ||
+        debtPaid < 0 ||
+        debtPaid > debtTotal
+    ) {
+        alert("Please enter valid debt details.");
+        return;
+    }
+
+    debts.push({
+        name: debtName,
+        total: debtTotal,
+        paid: debtPaid
+    });
+
+    displayDebts();
+    debtForm.reset();
+});
+
 
 
 
