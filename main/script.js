@@ -1,3 +1,72 @@
+const API_URL = "http://localhost:3000";
+
+async function loadBudgetData() {
+    try {
+        let incomeResponse = await fetch(API_URL + "/api/income");
+        let incomeData = await incomeResponse.json();
+        income = incomeData.income;
+
+        let categoryResponse = await fetch(API_URL + "/api/categories");
+        categories = await categoryResponse.json();
+
+        let expenseResponse = await fetch(API_URL + "/api/expenses");
+        expenses = await expenseResponse.json();
+
+        let emergencyResponse = await fetch(API_URL + "/api/emergencies");
+        emergencies = await emergencyResponse.json();
+
+        let goalResponse = await fetch(API_URL + "/api/goals");
+        goals = await goalResponse.json();
+
+        let debtResponse = await fetch(API_URL + "/api/debts");
+        let debtData = await debtResponse.json();
+
+        debts = debtData.map(function(debt) {
+            return {
+                ...debt,
+                total: debt.amount
+            };
+        });
+
+        console.log("Budget data loaded successfully!");
+
+    } catch (error) {
+        console.log("Could not load budget data:", error);
+    }
+
+    displayCategories();
+    updateExpenseCategories();
+    displayExpenses();
+    displayGoals();
+    displayDebts();
+}
+
+async function sendToAPI(url, method, data) {
+    try {
+        let response = await fetch(API_URL + url, {
+            method: method,
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: data === undefined ? undefined : JSON.stringify(data)
+        });
+
+        let result = await response.json();
+
+        if (!response.ok) {
+            alert(result.message);
+            return null;
+        }
+
+        return result;
+
+    } catch (error) {
+        console.log("API error:", error);
+        alert("Could not connect to the server. Make sure it is running.");
+        return null;
+    }
+}
+
 
 const expenseForm = document.getElementById("expense-form");
 const expenseCategory = document.getElementById("expense-category");
@@ -19,12 +88,12 @@ const debtContainer = document.getElementById("debt-container");
 
 let debts = [];
 let goals = [];
+let emergencies = [];
 
 let categories = [];
 let income = 0;
 let expenses = [];
 
-//choose an icon for each category
 function getCategoryIcon(categoryName) {
     let category = categoryName.toLowerCase();
 
@@ -54,7 +123,6 @@ function getCategoryIcon(categoryName) {
     }
 }
 
-//display categories
 function displayCategories() {
     categoryContainer.innerHTML = "";
 
@@ -96,8 +164,7 @@ function displayCategories() {
     });
 }
 
-//edit category budget
-function editCategory(index) {
+async function editCategory(index) {
     let newBudget = prompt("Enter your new budget amount:");
 
     if (newBudget === null || newBudget.trim() === "") {
@@ -111,15 +178,17 @@ function editCategory(index) {
         return;
     }
 
-    categories[index].budget = newBudget;
+    let result = await sendToAPI("/api/categories/" + categories[index].id, "PUT", {
+        budget: newBudget
+    });
 
-    displayCategories();
-    updateOverview();
+    if (result) {
+        categories[index] = result.category;
+        displayCategories();
+    }
 }
 
-
-//add
-categoryForm.addEventListener("submit", function(event) {
+categoryForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     let categoryName = document.getElementById("category-name").value.trim();
@@ -130,29 +199,32 @@ categoryForm.addEventListener("submit", function(event) {
         return;
     }
 
-    categories.push({
+    let result = await sendToAPI("/api/categories", "POST", {
         name: categoryName,
-        budget: categoryBudget,
-        spent: 0
+        budget: categoryBudget
     });
 
-    displayCategories();
-    updateExpenseCategories();
-    updateOverview();
+    if (result) {
+        categories.push(result.category);
 
-    categoryForm.reset();
+        displayCategories();
+        updateExpenseCategories();
+
+        categoryForm.reset();
+    }
 });
 
-//delete
-function deleteCategory(index) {
-    categories.splice(index, 1);
+async function deleteCategory(index) {
+    let result = await sendToAPI("/api/categories/" + categories[index].id, "DELETE");
 
-    displayCategories();
-    updateExpenseCategories();
-    updateOverview();
+    if (result) {
+        categories.splice(index, 1);
+
+        displayCategories();
+        updateExpenseCategories();
+    }
 }
 
-//update expense category options
 function updateExpenseCategories() {
     expenseCategory.innerHTML = '<option value="">Choose a category</option>';
 
@@ -163,8 +235,7 @@ function updateExpenseCategories() {
     });
 }
 
-//add expense
-expenseForm.addEventListener("submit", function(event) {
+expenseForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     let expenseName = document.getElementById("expense-name").value.trim();
@@ -182,25 +253,25 @@ expenseForm.addEventListener("submit", function(event) {
         return;
     }
 
-    categories[categoryIndex].spent += expenseAmount;
-
-    expenses.push({
+    let result = await sendToAPI("/api/expenses", "POST", {
         name: expenseName,
         amount: expenseAmount,
-        categoryName: categories[categoryIndex].name,
-        date: new Date().toLocaleDateString()
+        categoryName: categories[categoryIndex].name
     });
 
-    displayCategories();
-    updateOverview();
-    displayExpenses();
+    if (result) {
+        expenses.push(result.expense);
 
-    expenseForm.reset();
+        categories[categoryIndex].spent += expenseAmount;
+
+        displayCategories();
+        displayExpenses();
+
+        expenseForm.reset();
+    }
 });
 
-
-//add emergency purchase
-emergencyForm.addEventListener("submit", function(event) {
+emergencyForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     let emergencyName = document.getElementById("emergency-name").value.trim();
@@ -211,27 +282,37 @@ emergencyForm.addEventListener("submit", function(event) {
         return;
     }
 
-    expenses.push({
+    let result = await sendToAPI("/api/emergencies", "POST", {
         name: emergencyName,
-        amount: emergencyAmount,
-        categoryName: "Emergency Purchase",
-        date: new Date().toLocaleDateString()
+        amount: emergencyAmount
     });
 
-    updateOverview();
-    displayExpenses();
+    if (result) {
+        emergencies.push(result.emergency);
 
-    emergencyForm.reset();
+        displayExpenses();
 
-    alert("Emergency purchase added successfully!");
+        emergencyForm.reset();
+
+        alert("Emergency purchase added successfully!");
+    }
 });
 
-
-//display spending history
 function displayExpenses() {
     historyContainer.innerHTML = "";
 
-    expenses.forEach(function(expense) {
+    let allExpenses = expenses.concat(
+        emergencies.map(function(emergency) {
+            return {
+                name: emergency.name,
+                amount: emergency.amount,
+                categoryName: "Emergency Purchase",
+                date: emergency.date
+            };
+        })
+    );
+
+    allExpenses.forEach(function(expense) {
         historyContainer.innerHTML += `
             <div class="history-item">
                 <strong>${expense.name}</strong>
@@ -243,8 +324,7 @@ function displayExpenses() {
     });
 }
 
-//save
-incomeForm.addEventListener("submit", function(event) {
+incomeForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     let enteredIncome = Number(incomeInput.value);
@@ -254,47 +334,25 @@ incomeForm.addEventListener("submit", function(event) {
         return;
     }
 
-    income = enteredIncome;
-
-    updateOverview();
-
-    incomeForm.reset();
-});
-
-//update budget overview
-function updateOverview() {
-    let totalSpent = 0;
-
-    expenses.forEach(function(expense) {
-        totalSpent += expense.amount;
+    let result = await sendToAPI("/api/income", "POST", {
+        income: enteredIncome
     });
 
-    let remaining = income - totalSpent;
+    if (result) {
+        income = result.income;
 
-    document.getElementById("total-income").textContent =
-        "$" + income.toFixed(2);
+        incomeForm.reset();
+    }
+});
 
-    document.getElementById("total-spent").textContent =
-        "$" + totalSpent.toFixed(2);
-
-    document.getElementById("remaining").textContent =
-        "$" + remaining.toFixed(2);
-}
-
-//initial budget overview
-displayCategories();
-updateExpenseCategories();
-updateOverview();
-
-//add savings goal
-goalForm.addEventListener("submit", function(event) {
+goalForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     let goalName = document.getElementById("goal-name").value.trim();
     let goalTarget = Number(document.getElementById("goal-target").value);
     let goalSaved = Number(document.getElementById("goal-saved").value);
 
-     if (
+    if (
         goalName === "" ||
         !Number.isFinite(goalTarget) ||
         !Number.isFinite(goalSaved) ||
@@ -305,16 +363,21 @@ goalForm.addEventListener("submit", function(event) {
         alert("Please enter valid savings goal details.");
         return;
     }
-    goals.push({
+
+    let result = await sendToAPI("/api/goals", "POST", {
         name: goalName,
         target: goalTarget,
         saved: goalSaved
     });
-    displayGoals();
-    goalForm.reset();
+
+    if (result) {
+        goals.push(result.goal);
+
+        displayGoals();
+        goalForm.reset();
+    }
 });
 
-//display the savings goal
 function displayGoals() {
     goalContainer.innerHTML = "";
 
@@ -337,8 +400,8 @@ function displayGoals() {
         `;
     });
 }
-//add debt function
-debtForm.addEventListener("submit", function(event) {
+
+debtForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     let debtName = document.getElementById("debt-name").value.trim();
@@ -357,17 +420,23 @@ debtForm.addEventListener("submit", function(event) {
         return;
     }
 
-    debts.push({
+    let result = await sendToAPI("/api/debts", "POST", {
         name: debtName,
-        total: debtTotal,
+        amount: debtTotal,
         paid: debtPaid
     });
 
-    displayDebts();
-    debtForm.reset();
+    if (result) {
+        debts.push({
+            ...result.debt,
+            total: result.debt.amount
+        });
+
+        displayDebts();
+        debtForm.reset();
+    }
 });
 
-//debt display function
 function displayDebts() {
     debtContainer.innerHTML = "";
 
@@ -394,47 +463,4 @@ function displayDebts() {
     });
 }
 
-
-//display spending breakdown chart
-let budgetChart;
-
-function displayBudgetChart() {
-    let chartCanvas = document.getElementById("budget-chart");
-
-    let categoryNames = [];
-    let categorySpending = [];
-
-    categories.forEach(function(category) {
-        categoryNames.push(category.name);
-        categorySpending.push(category.spent);
-    });
-
-    if (budgetChart) {
-        budgetChart.destroy();
-    }
-
-    budgetChart = new Chart(chartCanvas, {
-        type: "pie",
-
-        data: {
-            labels: categoryNames,
-
-            datasets: [{
-                label: "Amount Spent",
-                data: categorySpending
-            }]
-        },
-
-        options: {
-            responsive: true,
-            plugins: {
-                legend: {
-                    position: "bottom"
-                }
-            }
-        }
-    });
-}
-
-//initial chart
-displayBudgetChart();
+loadBudgetData();
