@@ -309,5 +309,29 @@ goalForm.addEventListener("submit", function(event) {
     goalForm.reset();
 });
 
+//display the savings goal
+function displayGoals() {
+    goalContainer.innerHTML = "";
+
+    goals.forEach(function(goal) {
+        let percentage = (goal.saved / goal.target) * 100;
+
+        goalContainer.innerHTML += `
+            <div class="goal-card">
+                <h3>${goal.name}</h3>
+
+                <p>Saved: $${goal.saved.toFixed(2)}</p>
+                <p>Goal: $${goal.target.toFixed(2)}</p>
+
+                <div class="progress">
+                    <div class="progress-bar" style="width: ${percentage}%"></div>
+                </div>
+
+                <p>${percentage.toFixed(0)}% completed</p>
+            </div>
+        `;
+    });
+}
+
 
 
