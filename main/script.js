@@ -198,33 +198,34 @@ expenseForm.addEventListener("submit", function(event) {
     expenseForm.reset();
 });
 
+
 //add emergency purchase
-emergencyForm.addEventListener("submit", function(event){
+emergencyForm.addEventListener("submit", function(event) {
     event.preventDefault();
 
     let emergencyName = document.getElementById("emergency-name").value.trim();
     let emergencyAmount = Number(document.getElementById("emergency-amount").value);
 
-    //if statement
-    if(
-        emergencyName === "" ||
-        !Number.isFinite(emergencyAmount) ||
-        emergencyAmount <= 0
-    ){
+    if (emergencyName === "" || !Number.isFinite(emergencyAmount) || emergencyAmount <= 0) {
         alert("Please enter valid emergency purchase details.");
         return;
     }
+
     expenses.push({
         name: emergencyName,
         amount: emergencyAmount,
         categoryName: "Emergency Purchase",
         date: new Date().toLocaleDateString()
     });
+
     updateOverview();
     displayExpenses();
 
     emergencyForm.reset();
+
+    alert("Emergency purchase added successfully!");
 });
+
 
 //display spending history
 function displayExpenses() {
@@ -394,5 +395,46 @@ function displayDebts() {
 }
 
 
+//display spending breakdown chart
+let budgetChart;
 
+function displayBudgetChart() {
+    let chartCanvas = document.getElementById("budget-chart");
 
+    let categoryNames = [];
+    let categorySpending = [];
+
+    categories.forEach(function(category) {
+        categoryNames.push(category.name);
+        categorySpending.push(category.spent);
+    });
+
+    if (budgetChart) {
+        budgetChart.destroy();
+    }
+
+    budgetChart = new Chart(chartCanvas, {
+        type: "pie",
+
+        data: {
+            labels: categoryNames,
+
+            datasets: [{
+                label: "Amount Spent",
+                data: categorySpending
+            }]
+        },
+
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+        }
+    });
+}
+
+//initial chart
+displayBudgetChart();

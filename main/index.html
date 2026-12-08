@@ -115,62 +115,53 @@
             </div>
         </section>
 
-        <section id="goals-section">
-            <h2>Savings Goals</h2>
+        
+<section id="goals-section">
+    <h2>Savings Goals</h2>
 
-            <form id="goal-form">
-                <label for="goal-name">Goal Name</label>
-                <input type="text" id="goal-name" name="goal-name" placeholder="e.g. New Laptop" required>
+    <form id="goal-form">
+        <label for="goal-name">Goal Name</label>
+        <input type="text" id="goal-name" name="goal-name" placeholder="e.g. New Laptop" required>
 
-                <label for="goal-amount">Target Amount</label>
-                <input type="number" id="goal-amount" name="goal-amount" placeholder="Enter target amount" min="0.01" step="0.01" required>
+        <label for="goal-target">Target Amount</label>
+        <input type="number" id="goal-target" name="goal-target" placeholder="Enter target amount" min="0.01" step="0.01" required>
 
-                <button type="submit">Add Goal</button>
-            </form>
+        <label for="goal-saved">Amount Already Saved</label>
+        <input type="number" id="goal-saved" name="goal-saved" placeholder="Enter amount saved" min="0" step="0.01" value="0" required>
 
-            <div id="goal-container">
-            </div>
-        </section>
+        <button type="submit">Add Goal</button>
+    </form>
 
-        <section id="debt-section">
-            <h2>Debt Tracker</h2>
+    <div id="goal-container">
+    </div>
+</section>
 
-            <form id="debt-form">
-                <label for="debt-name">Debt Name</label>
-                <input type="text" id="debt-name" name="debt-name" placeholder="e.g. Credit Card" required>
 
-                <label for="debt-amount">Amount Owed</label>
-                <input type="number" id="debt-amount" name="debt-amount" placeholder="Enter amount" min="0.01" step="0.01" required>
+        
+<section id="debt-section">
+    <h2>Debt Tracker</h2>
 
-                <label for="debt-date">Payment Due Date</label>
-                <input type="date" id="debt-date" name="debt-date">
-                <button type="submit">Add Debt</button>
-            </form>
+    <form id="debt-form">
+        <label for="debt-name">Debt Name</label>
+        <input type="text" id="debt-name" name="debt-name" placeholder="e.g. Credit Card" required>
 
-            <div id="debt-container">
-            </div>
-        </section>
+        <label for="debt-total">Total Amount Owed</label>
+        <input type="number" id="debt-total" name="debt-total" placeholder="Enter total amount" min="0.01" step="0.01" required>
 
-        <section id="history-section">
-            <h2>Spending History</h2>
+        <label for="debt-paid">Amount Already Paid</label>
+        <input type="number" id="debt-paid" name="debt-paid" placeholder="Enter amount paid" min="0" step="0.01" value="0" required>
 
-            <div id="history-container">
-            </div>
-        </section>
+        <button type="submit">Add Debt</button>
+    </form>
 
-        <section id="chart-section">
-            <h2>Spending Breakdown</h2>
-            <p>See how your money is distributed between categories.</p>
-
-            <canvas id="budget-chart"></canvas>
-        </section>
-
+    <div id="debt-container">
+    </div>
+</section>
     </main>
 
     <footer>
         <p>Budgeting Widget | Manage your money wisely.</p>
     </footer>
-
     <script src="script.js" defer></script>
 
 </body>
