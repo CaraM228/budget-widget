@@ -183,6 +183,17 @@ app.delete("/api/expenses/:id", function(req, res) {
     res.json({ message: "Expense deleted!" });
 });
 
+app.delete("/api/expenses", function(req, res) {
+    expenses = [];
+    emergencies = [];
+
+    categories.forEach(function(category) {
+        category.spent = 0;
+    });
+
+    res.json({ message: "Spending history cleared!" });
+});
+
 app.get("/api/emergencies", function(req, res) {
     res.json(emergencies);
 });
@@ -292,6 +303,34 @@ app.post("/api/debts", function(req, res) {
         !Number.isFinite(debtPaid) || debtPaid < 0 || debtPaid > debtAmount) {
         return res.status(400).json({ message: "Please enter valid debt details." });
     }
+
+    app.put("/api/debts/:id", function(req, res) {
+    let debt = debts.find(function(item) {
+        return item.id === Number(req.params.id);
+    });
+
+    if (!debt) {
+        return res.status(404).json({ message: "Debt not found." });
+    }
+
+    let newName = req.body.name;
+    let newAmount = Number(req.body.amount);
+    let newPaid = Number(req.body.paid);
+
+    if (!newName || !Number.isFinite(newAmount) || newAmount <= 0 ||
+        !Number.isFinite(newPaid) || newPaid < 0 || newPaid > newAmount) {
+        return res.status(400).json({ message: "Please enter valid debt details." });
+    }
+
+    debt.name = newName;
+    debt.amount = newAmount;
+    debt.paid = newPaid;
+
+    res.json({
+        message: "Debt updated!",
+        debt: debt
+    });
+});
 
     let debt = {
         id: Date.now(),

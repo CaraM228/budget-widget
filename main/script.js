@@ -273,6 +273,7 @@ expenseForm.addEventListener("submit", async function(event) {
     }
 });
 
+//add emergency purchase
 emergencyForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
@@ -327,6 +328,31 @@ function displayExpenses() {
     });
 }
 
+//clear spending history
+document.getElementById("clear-history").addEventListener("click", async function() {
+    let confirmClear = confirm("Are you sure you want to clear your spending history?");
+
+    if (confirmClear) {
+        let result = await sendToAPI("/api/expenses/history", "DELETE");
+
+        if (result) {
+            expenses = [];
+            emergencies = [];
+
+            categories.forEach(function(category) {
+                category.spent = 0;
+            });
+
+            displayCategories();
+            displayExpenses();
+            updateOverview();
+
+            alert("Spending history cleared!");
+        }
+    }
+});
+
+//save income
 incomeForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
@@ -352,6 +378,7 @@ incomeForm.addEventListener("submit", async function(event) {
     }
 });
 
+//add savings goal
 goalForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
@@ -408,6 +435,7 @@ function displayGoals() {
     });
 }
 
+//add debt
 debtForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
@@ -447,7 +475,7 @@ debtForm.addEventListener("submit", async function(event) {
 function displayDebts() {
     debtContainer.innerHTML = "";
 
-    debts.forEach(function(debt) {
+    debts.forEach(function(debt, index) {
         let remainingDebt = debt.total - debt.paid;
 
         let percentage = (debt.paid / debt.total) * 100;
@@ -465,11 +493,67 @@ function displayDebts() {
                 </div>
 
                 <p>${percentage.toFixed(0)}% paid</p>
+
+                <button type="button" onclick="editDebt(${index})">Edit Debt</button>
+                <button type="button" onclick="deleteDebt(${index})">Delete Debt</button>
             </div>
         `;
     });
 }
 
+//edit debt
+async function editDebt(index) {
+    let debtName = prompt("Enter the debt name:", debts[index].name);
+
+    if (debtName === null || debtName.trim() === "") {
+        return;
+    }
+
+    let debtTotal = Number(prompt("Enter the total debt amount:", debts[index].total));
+
+    if (!Number.isFinite(debtTotal) || debtTotal <= 0) {
+        alert("Please enter a valid debt amount.");
+        return;
+    }
+
+    let debtPaid = Number(prompt("Enter the amount already paid:", debts[index].paid));
+
+    if (!Number.isFinite(debtPaid) || debtPaid < 0 || debtPaid > debtTotal) {
+        alert("Please enter a valid paid amount.");
+        return;
+    }
+
+    let result = await sendToAPI("/api/debts/" + debts[index].id, "PUT", {
+        name: debtName.trim(),
+        amount: debtTotal,
+        paid: debtPaid
+    });
+
+    if (result) {
+        debts[index] = {
+            ...result.debt,
+            total: result.debt.amount
+        };
+
+        displayDebts();
+    }
+}
+
+async function deleteDebt(index) {
+    let confirmDelete = confirm("Are you sure you want to delete this debt?");
+
+    if (confirmDelete) {
+        let result = await sendToAPI("/api/debts/" + debts[index].id, "DELETE");
+
+        if (result) {
+            debts.splice(index, 1);
+
+            displayDebts();
+        }
+    }
+}
+
+//update budget overview
 function updateOverview() {
     let totalSpent = 0;
 
